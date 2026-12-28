@@ -6,180 +6,129 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI Whiteboard | PROJECT ABOARD</title>
 <style>
-:root {
+:root{
   --bg:#080a12;
   --panel:#111522;
-  --panel2:#171d2d;
-  --border:#293149;
+  --panel2:#191f30;
+  --border:#2a334c;
   --text:#edf0ff;
   --muted:#929bb5;
   --purple:#7865ed;
   --blue:#4b8cff;
 }
-* {box-sizing:border-box}
-body {
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
   font-family:Arial,sans-serif;
-  min-height:100vh;
 }
-header {
-  height:68px;
-  padding:0 22px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  background:#101421;
-  border-bottom:1px solid var(--border);
+header{
+  min-height:66px;padding:12px 20px;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;background:#101421;border-bottom:1px solid var(--border);
 }
-.brand {font-weight:800;letter-spacing:1px}
-.brand span {color:#9b8bff}
-.header-actions {display:flex;gap:9px;align-items:center}
-button, select, input {font:inherit}
-button {
+.brand{font-weight:800;letter-spacing:1px}
+.brand span{color:#9b8bff}
+button{
+  font:inherit;color:var(--text);cursor:pointer;
+  background:var(--panel2);border:1px solid var(--border);
+  padding:9px 12px;border-radius:9px;
+}
+button:hover{border-color:var(--purple)}
+button.active{background:#40358b;border-color:#8878ff}
+.primary{background:linear-gradient(135deg,#6654d9,#467de9);border:0}
+main{max-width:1600px;margin:auto;padding:18px}
+.heading{margin-bottom:16px}
+.heading h1{font-size:23px;margin:0 0 5px}
+.heading p{color:var(--muted);font-size:13px;margin:0}
+.toolbar{
+  display:flex;flex-wrap:wrap;align-items:center;
+  gap:9px;background:var(--panel);
   border:1px solid var(--border);
-  background:var(--panel2);
-  color:var(--text);
-  padding:9px 13px;
-  border-radius:9px;
-  cursor:pointer;
+  padding:12px;border-radius:13px;margin-bottom:14px;
 }
-button:hover {border-color:var(--purple);background:#252442}
-button.active {background:#40358b;border-color:#8878ff}
-.primary {
-  background:linear-gradient(135deg,#6654d9,#467de9);
-  border:0;
+.group{
+  display:flex;flex-wrap:wrap;align-items:center;
+  gap:6px;padding-right:12px;border-right:1px solid var(--border);
 }
-main {padding:18px;max-width:1600px;margin:auto}
-.toolbar {
-  display:flex;
-  flex-wrap:wrap;
-  align-items:center;
-  gap:10px;
-  background:var(--panel);
-  border:1px solid var(--border);
-  padding:12px;
-  border-radius:13px;
-  margin-bottom:14px;
+.group:last-child{border:0}
+.tool{min-width:43px;text-align:center}
+.tool small{display:block;font-size:10px;color:var(--muted);margin-top:3px}
+label{color:var(--muted);font-size:12px;display:flex;align-items:center;gap:7px}
+input[type=color]{width:34px;height:32px;border:0;background:none;cursor:pointer}
+input[type=range]{width:90px;accent-color:var(--purple)}
+.workspace{
+  background:#0e1220;border:1px solid var(--border);
+  border-radius:14px;padding:10px;
 }
-.tool-group {
-  display:flex;
-  flex-wrap:wrap;
-  align-items:center;
-  gap:6px;
-  padding-right:12px;
-  border-right:1px solid var(--border);
-}
-.tool-group:last-child {border:0}
-.tool-button {min-width:42px}
-.tool-button small {display:block;font-size:10px;color:var(--muted);margin-top:3px}
-label {
-  color:var(--muted);
-  font-size:12px;
-  display:flex;
-  align-items:center;
-  gap:7px;
-}
-input[type=color] {
-  width:34px;height:32px;border:0;background:none;cursor:pointer;
-}
-input[type=range] {width:95px;accent-color:var(--purple)}
-.workspace {
-  background:#0e1220;
-  border:1px solid var(--border);
-  border-radius:14px;
-  padding:10px;
-}
-.canvas-wrap {
-  width:100%;
-  height:calc(100vh - 230px);
-  min-height:390px;
-  max-height:850px;
-  background:#fff;
-  border-radius:9px;
-  overflow:hidden;
-  position:relative;
+.canvas-wrap{
+  width:100%;height:calc(100vh - 260px);
+  min-height:390px;max-height:850px;
+  background:white;border-radius:9px;overflow:hidden;
   touch-action:none;
 }
-canvas {
-  width:100%;
-  height:100%;
-  display:block;
-  cursor:crosshair;
-  touch-action:none;
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.status{
+  display:flex;justify-content:space-between;flex-wrap:wrap;
+  gap:8px;padding:11px 4px 2px;color:var(--muted);font-size:12px;
 }
-.status {
-  display:flex;
-  justify-content:space-between;
-  flex-wrap:wrap;
-  gap:8px;
-  padding:11px 4px 2px;
-  color:var(--muted);
-  font-size:12px;
-}
-.notice {
-  color:#9ca8c7;
-  font-size:12px;
-  margin:12px 3px;
-}
-@media(max-width:650px) {
-  header {padding:0 12px;height:60px}
-  .brand {font-size:13px}
-  header button {padding:8px;font-size:12px}
-  main {padding:10px}
-  .toolbar {gap:7px;padding:9px}
-  .tool-group {padding-right:7px;gap:4px}
-  .tool-button {padding:8px;min-width:37px;font-size:12px}
-  .canvas-wrap {height:calc(100vh - 270px);min-height:350px}
-  label {font-size:11px}
-  input[type=range] {width:65px}
+.note{color:var(--muted);font-size:12px;margin:12px 3px}
+@media(max-width:650px){
+  header{padding:12px}
+  .brand{font-size:13px}
+  header button{font-size:11px;padding:8px}
+  main{padding:10px}
+  .heading h1{font-size:20px}
+  .toolbar{gap:7px;padding:9px}
+  .group{padding-right:7px;gap:4px}
+  .tool{min-width:37px;padding:8px;font-size:12px}
+  .canvas-wrap{height:calc(100vh - 310px);min-height:350px}
+  input[type=range]{width:60px}
 }
 </style>
 </head>
-<body>
 
+<body>
 <header>
   <div class="brand">PROJECT <span>ABOARD</span></div>
-  <div class="header-actions">
+  <div style="display:flex;gap:8px">
     <button onclick="location.href='index.html'">← Dashboard</button>
     <button class="primary" onclick="exportPNG()">Export PNG</button>
   </div>
 </header>
 
 <main>
+  <div class="heading">
+    <h1>✦ AI Whiteboard</h1>
+    <p>Your interactive learning workspace.</p>
+  </div>
+
   <div class="toolbar">
-
-    <div class="tool-group">
-      <button class="tool-button active" data-tool="pen" onclick="setTool('pen',this)">✎<small>Pen</small></button>
-      <button class="tool-button" data-tool="highlighter" onclick="setTool('highlighter',this)">🖍<small>Highlight</small></button>
-      <button class="tool-button" data-tool="eraser" onclick="setTool('eraser',this)">▱<small>Eraser</small></button>
+    <div class="group">
+      <button class="tool active" onclick="setTool('pen',this)">✎<small>Pen</small></button>
+      <button class="tool" onclick="setTool('highlighter',this)">🖍<small>Highlighter</small></button>
+      <button class="tool" onclick="setTool('eraser',this)">▱<small>Eraser</small></button>
     </div>
 
-    <div class="tool-group">
-      <button class="tool-button" data-tool="line" onclick="setTool('line',this)">／<small>Line</small></button>
-      <button class="tool-button" data-tool="rectangle" onclick="setTool('rectangle',this)">▭<small>Rectangle</small></button>
-      <button class="tool-button" data-tool="circle" onclick="setTool('circle',this)">◯<small>Circle</small></button>
-      <button class="tool-button" data-tool="arrow" onclick="setTool('arrow',this)">➜<small>Arrow</small></button>
+    <div class="group">
+      <button class="tool" onclick="setTool('line',this)">／<small>Line</small></button>
+      <button class="tool" onclick="setTool('rectangle',this)">▭<small>Rectangle</small></button>
+      <button class="tool" onclick="setTool('circle',this)">◯<small>Circle</small></button>
+      <button class="tool" onclick="setTool('arrow',this)">➜<small>Arrow</small></button>
     </div>
 
-    <div class="tool-group">
-      <label>Color
-        <input type="color" id="color" value="#20243a">
-      </label>
+    <div class="group">
+      <label>Color <input type="color" id="color" value="#20243a"></label>
       <label>Size
         <input type="range" id="size" min="1" max="35" value="4">
         <span id="sizeValue">4</span>
       </label>
     </div>
 
-    <div class="tool-group">
+    <div class="group">
       <button onclick="undo()">↶ Undo</button>
       <button onclick="redo()">↷ Redo</button>
       <button onclick="clearBoard()">⌫ Clear</button>
     </div>
-
   </div>
 
   <div class="workspace">
@@ -192,261 +141,224 @@ canvas {
     </div>
   </div>
 
-  <p class="notice">
-    Your whiteboard is saved locally in this browser. Export your work as PNG to keep a separate copy.
+  <p class="note">
+    Your work is saved in this browser. Export your work as PNG to keep a separate copy.
   </p>
 </main>
 
 <script>
-const canvas = document.getElementById("board");
-const ctx = canvas.getContext("2d");
-const wrap = document.getElementById("canvasWrap");
+const canvas=document.getElementById("board");
+const ctx=canvas.getContext("2d");
+const wrap=document.getElementById("canvasWrap");
+const KEY="project_aboard_ai_whiteboard_v1";
 
-let tool = "pen";
-let drawing = false;
-let start = null;
-let current = null;
-let strokes = [];
-let undone = [];
-let activeStroke = null;
+let strokes=[];
+let undone=[];
+let tool="pen";
+let drawing=false;
+let start=null;
+let active=null;
 
-const STORAGE_KEY = "project_aboard_whiteboard_v1";
-
-function dimensions() {
-  return {
-    width: wrap.clientWidth,
-    height: wrap.clientHeight
-  };
+function dimensions(){
+  return {w:wrap.clientWidth,h:wrap.clientHeight};
 }
 
-function resizeCanvas() {
-  const oldImage = canvas.width ? canvas.toDataURL() : null;
-  const dpr = window.devicePixelRatio || 1;
-  const {width,height} = dimensions();
-
-  canvas.width = Math.round(width*dpr);
-  canvas.height = Math.round(height*dpr);
-
+function resize(){
+  const dpr=window.devicePixelRatio||1;
+  const {w,h}=dimensions();
+  canvas.width=Math.round(w*dpr);
+  canvas.height=Math.round(h*dpr);
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-
   redraw();
 }
 
-function setTool(name,button) {
-  tool = name;
-  document.querySelectorAll(".tool-button").forEach(b=>b.classList.remove("active"));
-  if(button) button.classList.add("active");
-  document.getElementById("toolStatus").textContent =
-    "Current tool: " + name.charAt(0).toUpperCase()+name.slice(1);
+function setTool(name,button){
+  tool=name;
+  document.querySelectorAll(".tool").forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+  document.getElementById("toolStatus").textContent=
+    "Current tool: "+name.charAt(0).toUpperCase()+name.slice(1);
 }
 
 document.getElementById("size").addEventListener("input",e=>{
   document.getElementById("sizeValue").textContent=e.target.value;
 });
 
-function position(e) {
-  const r = canvas.getBoundingClientRect();
+function pos(e){
+  const r=canvas.getBoundingClientRect();
   return {x:e.clientX-r.left,y:e.clientY-r.top};
 }
 
-function settings() {
+function makeStroke(p){
   return {
+    tool,
     color:document.getElementById("color").value,
     size:Number(document.getElementById("size").value),
-    tool
+    points:[p]
   };
 }
 
-function drawShape(c,s,preview=false) {
-  if(!s || !s.points.length) return;
+function draw(s){
+  if(!s||!s.points.length)return;
 
   const p=s.points;
-  c.save();
-  c.lineCap="round";
-  c.lineJoin="round";
-  c.lineWidth=s.size;
-  c.strokeStyle=s.color;
-  c.fillStyle=s.color;
+  ctx.save();
+  ctx.lineCap="round";
+  ctx.lineJoin="round";
+  ctx.lineWidth=s.size;
+  ctx.strokeStyle=s.color;
+  ctx.fillStyle=s.color;
 
-  if(s.tool==="highlighter") {
-    c.globalAlpha=.25;
-    c.lineWidth=s.size*3;
+  if(s.tool==="highlighter"){
+    ctx.globalAlpha=.25;
+    ctx.lineWidth=s.size*3;
   }
 
-  if(s.tool==="eraser") {
-    c.globalCompositeOperation="destination-out";
-    c.lineWidth=s.size*4;
+  if(s.tool==="eraser"){
+    ctx.globalCompositeOperation="destination-out";
+    ctx.lineWidth=s.size*4;
   }
 
-  c.beginPath();
+  ctx.beginPath();
 
-  if(s.tool==="pen" || s.tool==="highlighter" || s.tool==="eraser") {
-    c.moveTo(p[0].x,p[0].y);
-    for(let i=1;i<p.length;i++) c.lineTo(p[i].x,p[i].y);
-    if(p.length===1) c.lineTo(p[0].x+.1,p[0].y+.1);
-    c.stroke();
-  }
+  if(["pen","highlighter","eraser"].includes(s.tool)){
+    ctx.moveTo(p[0].x,p[0].y);
+    for(let i=1;i<p.length;i++)ctx.lineTo(p[i].x,p[i].y);
+    if(p.length===1)ctx.lineTo(p[0].x+.1,p[0].y+.1);
+    ctx.stroke();
+  }else{
+    const a=p[0],b=p[p.length-1];
 
-  if(["line","rectangle","circle","arrow"].includes(s.tool)) {
-    const a=p[0], b=p[p.length-1];
-
-    if(s.tool==="line") {
-      c.moveTo(a.x,a.y);
-      c.lineTo(b.x,b.y);
-      c.stroke();
+    if(s.tool==="line"){
+      ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
     }
 
-    if(s.tool==="rectangle") {
-      c.strokeRect(a.x,a.y,b.x-a.x,b.y-a.y);
+    if(s.tool==="rectangle"){
+      ctx.strokeRect(a.x,a.y,b.x-a.x,b.y-a.y);
     }
 
-    if(s.tool==="circle") {
-      const rx=(b.x-a.x)/2;
-      const ry=(b.y-a.y)/2;
-      c.ellipse(a.x+rx,a.y+ry,Math.abs(rx),Math.abs(ry),0,0,Math.PI*2);
-      c.stroke();
+    if(s.tool==="circle"){
+      const rx=(b.x-a.x)/2,ry=(b.y-a.y)/2;
+      ctx.ellipse(a.x+rx,a.y+ry,Math.abs(rx),Math.abs(ry),0,0,Math.PI*2);
+      ctx.stroke();
     }
 
-    if(s.tool==="arrow") {
+    if(s.tool==="arrow"){
       const angle=Math.atan2(b.y-a.y,b.x-a.x);
-      const head= Math.max(12,s.size*4);
-      c.moveTo(a.x,a.y);
-      c.lineTo(b.x,b.y);
-      c.moveTo(b.x,b.y);
-      c.lineTo(b.x-head*Math.cos(angle-Math.PI/6),b.y-head*Math.sin(angle-Math.PI/6));
-      c.moveTo(b.x,b.y);
-      c.lineTo(b.x-head*Math.cos(angle+Math.PI/6),b.y-head*Math.sin(angle+Math.PI/6));
-      c.stroke();
+      const head=Math.max(12,s.size*4);
+      ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+      ctx.moveTo(b.x,b.y);
+      ctx.lineTo(b.x-head*Math.cos(angle-Math.PI/6),b.y-head*Math.sin(angle-Math.PI/6));
+      ctx.moveTo(b.x,b.y);
+      ctx.lineTo(b.x-head*Math.cos(angle+Math.PI/6),b.y-head*Math.sin(angle+Math.PI/6));
+      ctx.stroke();
     }
   }
-
-  c.restore();
+  ctx.restore();
 }
 
-function redraw() {
-  const {width,height}=dimensions();
-  ctx.clearRect(0,0,width,height);
-
-  for(const s of strokes) drawShape(ctx,s);
-  if(activeStroke) drawShape(ctx,activeStroke,true);
+function redraw(){
+  const {w,h}=dimensions();
+  ctx.clearRect(0,0,w,h);
+  strokes.forEach(draw);
+  if(active)draw(active);
 }
 
-function saveLocal() {
-  try {
-    localStorage.setItem(STORAGE_KEY,JSON.stringify(strokes));
+function save(){
+  try{
+    localStorage.setItem(KEY,JSON.stringify(strokes));
     document.getElementById("saveStatus").textContent="✓ Saved locally";
-  } catch(e) {
+  }catch(e){
     document.getElementById("saveStatus").textContent="Storage full — export your work";
   }
 }
 
-function loadLocal() {
-  try {
-    const data=localStorage.getItem(STORAGE_KEY);
-    if(data) strokes=JSON.parse(data);
-  } catch(e) {
-    strokes=[];
-  }
+function load(){
+  try{
+    const data=localStorage.getItem(KEY);
+    if(data)strokes=JSON.parse(data);
+  }catch(e){strokes=[];}
 }
 
 canvas.addEventListener("pointerdown",e=>{
   e.preventDefault();
   canvas.setPointerCapture(e.pointerId);
-
   drawing=true;
-  start=position(e);
-  current=start;
-
-  activeStroke={
-    ...settings(),
-    points:[start]
-  };
-
-  if(tool==="pen" || tool==="highlighter" || tool==="eraser") {
-    redraw();
-  }
+  start=pos(e);
+  active=makeStroke(start);
 });
 
 canvas.addEventListener("pointermove",e=>{
-  if(!drawing || !activeStroke) return;
+  if(!drawing||!active)return;
   e.preventDefault();
+  const p=pos(e);
 
-  current=position(e);
-
-  if(["pen","highlighter","eraser"].includes(tool)) {
-    activeStroke.points.push(current);
-  } else {
-    activeStroke.points=[start,current];
+  if(["pen","highlighter","eraser"].includes(tool)){
+    active.points.push(p);
+  }else{
+    active.points=[start,p];
   }
-
   redraw();
 });
 
-function finishDrawing() {
-  if(!drawing || !activeStroke) return;
-
+function finish(){
+  if(!drawing||!active)return;
   drawing=false;
-  strokes.push(activeStroke);
-  activeStroke=null;
+  strokes.push(active);
+  active=null;
   undone=[];
-  saveLocal();
+  save();
   redraw();
 }
 
-canvas.addEventListener("pointerup",finishDrawing);
-canvas.addEventListener("pointercancel",finishDrawing);
-canvas.addEventListener("pointerleave",e=>{
-  if(drawing && !canvas.hasPointerCapture(e.pointerId)) finishDrawing();
-});
+canvas.addEventListener("pointerup",finish);
+canvas.addEventListener("pointercancel",finish);
 
-function undo() {
-  if(!strokes.length) return;
+function undo(){
+  if(!strokes.length)return;
   undone.push(strokes.pop());
-  saveLocal();
-  redraw();
+  save();redraw();
 }
 
-function redo() {
-  if(!undone.length) return;
+function redo(){
+  if(!undone.length)return;
   strokes.push(undone.pop());
-  saveLocal();
-  redraw();
+  save();redraw();
 }
 
-function clearBoard() {
-  if(!confirm("Clear the entire whiteboard?")) return;
-  strokes=[];
-  undone=[];
-  saveLocal();
-  redraw();
+function clearBoard(){
+  if(!confirm("Clear the entire AI Whiteboard?"))return;
+  strokes=[];undone=[];
+  save();redraw();
 }
 
-function exportPNG() {
-  const {width,height}=dimensions();
+function exportPNG(){
+  const {w,h}=dimensions();
   const output=document.createElement("canvas");
   const scale=2;
-
-  output.width=width*scale;
-  output.height=height*scale;
-
+  output.width=w*scale;
+  output.height=h*scale;
   const out=output.getContext("2d");
   out.scale(scale,scale);
   out.fillStyle="#ffffff";
-  out.fillRect(0,0,width,height);
+  out.fillRect(0,0,w,h);
 
-  for(const s of strokes) drawShape(out,s);
+  strokes.forEach(s=>{
+    const original=ctx;
+    ctx=out;
+    draw(s);
+    ctx=original;
+  });
 
-  const link=document.createElement("a");
-  link.download="PROJECT-ABOARD-Whiteboard.png";
-  link.href=output.toDataURL("image/png");
-  link.click();
+  const a=document.createElement("a");
+  a.download="PROJECT-ABOARD-AI-Whiteboard.png";
+  a.href=output.toDataURL("image/png");
+  a.click();
 }
 
-loadLocal();
-resizeCanvas();
-window.addEventListener("resize",resizeCanvas);
+load();
+resize();
+window.addEventListener("resize",resize);
 </script>
 </body>
 </html>
