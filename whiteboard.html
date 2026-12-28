@@ -1,0 +1,333 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080914">
+<title>PROJECT ABOARD — Whiteboard</title>
+<style>
+:root{
+ --bg:#080914;--panel:#111426;--border:#292e48;
+ --purple:#9875ff;--blue:#579cff;--text:#f2f0ff;
+ --muted:#9298b5;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+ font-family:Segoe UI,Arial,sans-serif}
+header{height:65px;padding:0 22px;display:flex;
+ align-items:center;justify-content:space-between;
+ border-bottom:1px solid var(--border);gap:12px}
+.logo{font-weight:900;letter-spacing:1px}
+.logo span{color:var(--purple)}
+header small{color:var(--muted);font-size:10px}
+button{cursor:pointer;color:var(--text);
+ background:#191d32;border:1px solid var(--border);
+ border-radius:8px;padding:9px 12px;font-size:11px}
+button:hover,button.active{border-color:var(--purple);
+ background:#292044}
+.workspace{padding:16px;max-width:1600px;margin:auto}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;
+ align-items:center;padding:12px;background:var(--panel);
+ border:1px solid var(--border);border-radius:12px;
+ margin-bottom:13px}
+.group{display:flex;align-items:center;gap:6px;
+ padding-right:12px;border-right:1px solid var(--border)}
+.group:last-child{border:0}
+.group label{font-size:10px;color:var(--muted)}
+input[type=color]{width:30px;height:30px;border:0;
+ background:none;cursor:pointer}
+input[type=range]{width:85px;accent-color:var(--purple)}
+.canvas-wrap{height:calc(100vh - 175px);min-height:400px;
+ background:#fff;border-radius:12px;overflow:hidden;
+ position:relative;touch-action:none}
+canvas{width:100%;height:100%;display:block;
+ touch-action:none;cursor:crosshair}
+.footer{display:flex;justify-content:space-between;
+ color:var(--muted);font-size:10px;margin-top:12px}
+@media(max-width:650px){
+ header{height:58px;padding:0 12px}
+ .workspace{padding:9px}
+ .toolbar{gap:6px;padding:9px}
+ .group{padding-right:7px;gap:4px}
+ button{padding:9px;font-size:10px}
+ .canvas-wrap{height:calc(100dvh - 235px);min-height:300px}
+ .footer{line-height:1.6;gap:10px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div>
+  <div class="logo">PROJECT <span>ABOARD</span></div>
+  <small>INTERACTIVE WHITEBOARD · PHASE 02</small>
+ </div>
+ <button onclick="location.href='index.html'">← Back to Home</button>
+</header>
+
+<div class="workspace">
+ <div class="toolbar">
+  <div class="group">
+   <button class="tool active" data-tool="pen">✎ Pen</button>
+   <button class="tool" data-tool="highlighter">▰ Highlight</button>
+   <button class="tool" data-tool="eraser">⌫ Eraser</button>
+  </div>
+  <div class="group">
+   <button class="tool" data-tool="line">／ Line</button>
+   <button class="tool" data-tool="rect">□ Rectangle</button>
+   <button class="tool" data-tool="circle">○ Circle</button>
+   <button class="tool" data-tool="arrow">➜ Arrow</button>
+  </div>
+  <div class="group">
+   <label>Color</label>
+   <input type="color" id="color" value="#20243a">
+   <label>Size</label>
+   <input type="range" id="size" min="1" max="30" value="3">
+  </div>
+  <div class="group">
+   <button id="undo">↶ Undo</button>
+   <button id="redo">↷ Redo</button>
+   <button id="clear">Clear</button>
+  </div>
+  <div class="group">
+   <button id="save">Save</button>
+   <button id="export">Export PNG ↓</button>
+  </div>
+ </div>
+
+ <div class="canvas-wrap" id="canvasWrap">
+  <canvas id="board"></canvas>
+ </div>
+
+ <div class="footer">
+  <span id="toolStatus">Tool: Pen</span>
+  <span>Draw · Write · Sketch · Learn</span>
+ </div>
+</div>
+
+<script>
+const canvas=document.getElementById("board");
+const ctx=canvas.getContext("2d");
+const wrap=document.getElementById("canvasWrap");
+const colorInput=document.getElementById("color");
+const sizeInput=document.getElementById("size");
+
+let tool="pen";
+let drawing=false;
+let start=null;
+let current=null;
+let strokes=[];
+let redoStack=[];
+let activeStroke=null;
+let savedImage=null;
+
+const STORAGE="project_aboard_whiteboard_v1";
+
+function resize(){
+ const old=document.createElement("canvas");
+ old.width=canvas.width;
+ old.height=canvas.height;
+ old.getContext("2d").drawImage(canvas,0,0);
+
+ const rect=wrap.getBoundingClientRect();
+ const ratio=window.devicePixelRatio||1;
+ canvas.width=Math.max(1,Math.round(rect.width*ratio));
+ canvas.height=Math.max(1,Math.round(rect.height*ratio));
+
+ redraw();
+}
+function point(e){
+ const r=canvas.getBoundingClientRect();
+ return {
+  x:(e.clientX-r.left)*canvas.width/r.width,
+  y:(e.clientY-r.top)*canvas.height/r.height
+ };
+}
+function style(){
+ ctx.lineCap="round";
+ ctx.lineJoin="round";
+ ctx.lineWidth=Number(sizeInput.value)*
+  (canvas.width/canvas.clientWidth);
+ ctx.strokeStyle=colorInput.value;
+ ctx.fillStyle=colorInput.value;
+}
+function redraw(){
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ ctx.fillStyle="#ffffff";
+ ctx.fillRect(0,0,canvas.width,canvas.height);
+ for(const s of strokes)drawStroke(s);
+ if(activeStroke)drawStroke(activeStroke);
+}
+function drawStroke(s){
+ if(!s)return;
+ ctx.save();
+ ctx.lineCap="round";
+ ctx.lineJoin="round";
+ ctx.lineWidth=s.size;
+ ctx.strokeStyle=s.color;
+ ctx.fillStyle=s.color;
+
+ if(s.tool==="highlighter"){
+  ctx.globalAlpha=.28;
+  ctx.lineWidth=s.size*4;
+ }
+ if(s.tool==="eraser"){
+  ctx.globalCompositeOperation="destination-out";
+  ctx.strokeStyle="#000";
+ }
+ const p=s.points;
+ if(!p.length){ctx.restore();return}
+ ctx.beginPath();
+ ctx.moveTo(p[0].x,p[0].y);
+
+ if(s.tool==="rect"){
+  if(p.length>1){
+   ctx.strokeRect(p[0].x,p[0].y,
+    p[1].x-p[0].x,p[1].y-p[0].y);
+  }
+ }else if(s.tool==="circle"){
+  if(p.length>1){
+   const rx=(p[1].x-p[0].x)/2;
+   const ry=(p[1].y-p[0].y)/2;
+   ctx.beginPath();
+   ctx.ellipse(p[0].x+rx,p[0].y+ry,
+    Math.abs(rx),Math.abs(ry),0,0,Math.PI*2);
+   ctx.stroke();
+  }
+ }else if(s.tool==="line"||s.tool==="arrow"){
+  if(p.length>1){
+   const a=p[0],b=p[1];
+   ctx.beginPath();
+   ctx.moveTo(a.x,a.y);
+   ctx.lineTo(b.x,b.y);
+   ctx.stroke();
+   if(s.tool==="arrow"){
+    const angle=Math.atan2(b.y-a.y,b.x-a.x);
+    const head=14*(canvas.width/canvas.clientWidth);
+    ctx.beginPath();
+    ctx.moveTo(b.x,b.y);
+    ctx.lineTo(b.x-head*Math.cos(angle-.5),
+     b.y-head*Math.sin(angle-.5));
+    ctx.moveTo(b.x,b.y);
+    ctx.lineTo(b.x-head*Math.cos(angle+.5),
+     b.y-head*Math.sin(angle+.5));
+    ctx.stroke();
+   }
+  }
+ }else{
+  for(let i=1;i<p.length;i++){
+   ctx.lineTo(p[i].x,p[i].y);
+  }
+  if(p.length===1){
+   ctx.lineTo(p[0].x+.1,p[0].y+.1);
+  }
+  ctx.stroke();
+ }
+ ctx.restore();
+}
+
+function begin(e){
+ e.preventDefault();
+ drawing=true;
+ start=point(e);
+ current=start;
+ activeStroke={
+  tool,color:colorInput.value,
+  size:Number(sizeInput.value)*
+   (canvas.width/canvas.clientWidth),
+  points:[start]
+ };
+ canvas.setPointerCapture(e.pointerId);
+ redraw();
+}
+function move(e){
+ if(!drawing)return;
+ e.preventDefault();
+ current=point(e);
+
+ if(["pen","highlighter","eraser"].includes(tool)){
+  activeStroke.points.push(current);
+ }else{
+  activeStroke.points=[start,current];
+ }
+ redraw();
+}
+function end(e){
+ if(!drawing)return;
+ drawing=false;
+ if(activeStroke){
+  strokes.push(activeStroke);
+  activeStroke=null;
+  redoStack=[];
+ }
+ redraw();
+}
+canvas.addEventListener("pointerdown",begin);
+canvas.addEventListener("pointermove",move);
+canvas.addEventListener("pointerup",end);
+canvas.addEventListener("pointercancel",end);
+
+document.querySelectorAll(".tool").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  tool=btn.dataset.tool;
+  document.querySelectorAll(".tool").forEach(b=>
+   b.classList.toggle("active",b===btn));
+  document.getElementById("toolStatus").textContent=
+   "Tool: "+tool.charAt(0).toUpperCase()+tool.slice(1);
+ });
+});
+
+document.getElementById("undo").onclick=()=>{
+ if(strokes.length)redoStack.push(strokes.pop());
+ redraw();
+};
+document.getElementById("redo").onclick=()=>{
+ if(redoStack.length)strokes.push(redoStack.pop());
+ redraw();
+};
+document.getElementById("clear").onclick=()=>{
+ if(!confirm("Clear the entire whiteboard?"))return;
+ strokes=[];
+ redoStack=[];
+ redraw();
+};
+
+function save(){
+ try{
+  localStorage.setItem(STORAGE,JSON.stringify({
+   strokes,width:canvas.width,height:canvas.height
+  }));
+  alert("Whiteboard saved on this device!");
+ }catch(e){alert("Unable to save. Storage may be full.");}
+}
+document.getElementById("save").onclick=save;
+
+function exportPNG(){
+ const a=document.createElement("a");
+ a.download="project-aboard-whiteboard.png";
+ a.href=canvas.toDataURL("image/png");
+ a.click();
+}
+document.getElementById("export").onclick=exportPNG;
+
+function restore(){
+ try{
+  const data=JSON.parse(localStorage.getItem(STORAGE));
+  if(data&&Array.isArray(data.strokes)){
+   strokes=data.strokes;
+  }
+ }catch(e){}
+ redraw();
+}
+
+if("ResizeObserver" in window){
+ new ResizeObserver(()=>resize()).observe(wrap);
+}else{
+ window.addEventListener("resize",resize);
+}
+resize();
+restore();
+</script>
+</body>
+</html>
