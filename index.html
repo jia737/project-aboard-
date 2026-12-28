@@ -1,12 +1,513 @@
-project-aboard/
-│
-├── index.html
-├── styles.css
-├── app.js
-│
-└── modules/
-    ├── ai-tutor/
-    ├── whiteboard/
-    ├── library/
-    ├── notes/
-    └── practice/
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080914">
+<title>PROJECT ABOARD</title>
+<style>
+:root{
+ --bg:#080914;--panel:#111426;--panel2:#191d32;
+ --border:#292e48;--purple:#9875ff;--blue:#579cff;
+ --text:#f2f0ff;--muted:#9298b5;--green:#57d6a0;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+ font-family:Inter,"Segoe UI",Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{width:245px;flex-shrink:0;background:#0d1020;
+ border-right:1px solid var(--border);padding:24px 15px;
+ display:flex;flex-direction:column}
+.logo{font-weight:900;font-size:20px;letter-spacing:1px;padding:8px}
+.logo span{color:var(--purple)}
+.logo small{display:block;color:var(--muted);font-size:9px;
+ letter-spacing:3px;margin-top:6px}
+.section{font-size:10px;color:#777f9f;letter-spacing:2px;
+ margin:28px 10px 10px}
+.nav{display:flex;align-items:center;gap:12px;width:100%;
+ padding:12px;border:1px solid transparent;border-radius:10px;
+ background:none;color:#aeb4d0;text-align:left;margin:3px 0}
+.nav:hover,.nav.active{background:#211d3c;color:white;
+ border-color:#514080}
+.nav-icon{width:22px;text-align:center;font-size:17px}
+.side-footer{margin-top:auto;color:var(--muted);
+ font-size:10px;padding:15px 8px;line-height:1.8}
+.main{flex:1;min-width:0;padding:30px}
+.topbar{display:flex;justify-content:space-between;
+ align-items:center;margin-bottom:27px;gap:15px}
+.topbar h1{font-size:25px;margin:0}
+.topbar p{font-size:12px;color:var(--muted);margin:7px 0 0}
+.status{font-size:10px;color:var(--green);
+ border:1px solid #285b4c;background:#10271f;
+ padding:9px 13px;border-radius:30px}
+.page{display:none;max-width:1450px;margin:auto}
+.page.active{display:block}
+.card{background:var(--panel);border:1px solid var(--border);
+ border-radius:15px;padding:20px}
+.card h3{font-size:14px;margin:0 0 16px}
+.tutor-layout{display:grid;grid-template-columns:255px minmax(0,1fr);gap:18px}
+.field{margin-bottom:17px}
+.field label{display:block;color:var(--muted);
+ font-size:10px;letter-spacing:1px;margin-bottom:8px}
+select,input,textarea{width:100%;padding:11px;
+ border:1px solid var(--border);border-radius:9px;
+ background:#0b0e1c;color:var(--text);outline:none}
+select:focus,input:focus,textarea:focus{border-color:var(--purple)}
+.mode-list{display:grid;gap:8px}
+.mode{background:#0c0f1d;color:#b9bed4;text-align:left;
+ border:1px solid var(--border);padding:12px;border-radius:10px}
+.mode strong{display:block;font-size:12px;margin-bottom:5px}
+.mode small{font-size:10px;color:var(--muted)}
+.mode:hover,.mode.active{background:#211d3c;
+ border-color:var(--purple);color:white}
+.chat{padding:0;display:flex;flex-direction:column;min-height:680px}
+.chat-head{padding:18px 20px;border-bottom:1px solid var(--border);
+ display:flex;justify-content:space-between;align-items:center}
+.chat-head strong{font-size:13px}
+.chat-head small{display:block;color:var(--muted);
+ font-size:10px;margin-top:5px}
+.btn{border:1px solid var(--border);background:var(--panel2);
+ color:#c9cbe0;padding:9px 13px;border-radius:9px;font-size:11px}
+.btn:hover{border-color:var(--purple)}
+.primary{background:linear-gradient(110deg,#7654e8,#477fe8);
+ color:white;border:0;padding:11px 19px;border-radius:9px;
+ font-weight:700}
+.primary:hover{filter:brightness(1.15)}
+.messages{flex:1;padding:23px;overflow-y:auto;max-height:580px}
+.welcome{text-align:center;padding:65px 15px}
+.welcome-icon{font-size:42px;color:var(--purple);margin-bottom:17px}
+.welcome h2{font-size:23px;margin:0 0 12px}
+.welcome p{font-size:12px;line-height:1.8;color:var(--muted)}
+.suggestions{display:flex;flex-wrap:wrap;justify-content:center;
+ gap:9px;margin-top:22px}
+.suggestion{border:1px solid #393353;background:#19162b;
+ color:#c9c3ff;padding:10px 13px;border-radius:30px;font-size:11px}
+.message{display:flex;gap:11px;margin-bottom:21px;align-items:flex-start}
+.message.user{flex-direction:row-reverse}
+.avatar{width:32px;height:32px;flex-shrink:0;border-radius:10px;
+ background:#292044;display:grid;place-items:center}
+.message.user .avatar{background:#18304b}
+.bubble{max-width:85%;background:#171a2a;border:1px solid var(--border);
+ border-radius:4px 13px 13px 13px;padding:13px 15px;
+ font-size:13px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.message.user .bubble{background:#20203b;border-color:#49406e;
+ border-radius:13px 4px 13px 13px}
+.meta{font-size:9px;color:var(--muted);margin-bottom:5px}
+.composer{padding:16px 18px;border-top:1px solid var(--border)}
+.composer textarea{resize:vertical;min-height:65px;max-height:160px}
+.composer-bottom{display:flex;justify-content:space-between;
+ align-items:center;gap:10px;margin-top:10px}
+.composer-bottom small{font-size:10px;color:var(--muted)}
+.notice{font-size:10px;color:var(--muted);line-height:1.7;margin-top:15px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:17px}
+.stat{background:var(--panel);border:1px solid var(--border);
+ border-radius:13px;padding:19px}
+.stat small{font-size:10px;color:var(--muted)}
+.stat strong{display:block;font-size:23px;margin-top:9px}
+.history-item{padding:14px 0;border-bottom:1px solid var(--border)}
+.history-item strong{font-size:12px}
+.history-item small{display:block;color:var(--muted);font-size:10px;margin-top:6px}
+.setting-row{padding:16px 0;border-bottom:1px solid var(--border)}
+.setting-row strong{font-size:12px}
+.setting-row p{color:var(--muted);font-size:11px;line-height:1.7}
+.mobile-nav{display:none}
+@media(max-width:950px){
+ .sidebar{width:205px}.main{padding:20px}
+ .tutor-layout{grid-template-columns:220px minmax(0,1fr)}
+}
+@media(max-width:650px){
+ .app{display:block}.sidebar{display:none}
+ .main{padding:16px 12px 85px}
+ .topbar h1{font-size:20px}.topbar p{font-size:10px}
+ .tutor-layout{grid-template-columns:1fr}
+ .chat{min-height:580px}.stats{grid-template-columns:1fr}
+ .messages{padding:15px}.welcome{padding:40px 8px}
+ .mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;
+ background:#0d1020;border-top:1px solid var(--border);
+ justify-content:space-around;padding:10px 3px;z-index:10}
+ .mobile-nav button{border:0;background:none;color:#b4bad1;font-size:10px}
+ .mobile-nav span{display:block;font-size:18px;margin-bottom:4px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<aside class="sidebar">
+ <div class="logo">PROJECT <span>ABOARD</span>
+ <small>YOUR AI LEARNING SPACE</small></div>
+
+ <div class="section">WORKSPACE</div>
+ <button class="nav active" data-page="tutor"><span class="nav-icon">✦</span>AI Tutor</button>
+ <button class="nav" data-page="dashboard"><span class="nav-icon">▦</span>Dashboard</button>
+ <button class="nav" data-page="history"><span class="nav-icon">◷</span>Learning History</button>
+
+ <div class="section">LEARNING TOOLS</div>
+ <button class="nav" data-page="whiteboard"><span class="nav-icon">✎</span>AI Whiteboard</button>
+ <button class="nav" data-page="library"><span class="nav-icon">▤</span>Smart Library</button>
+ <button class="nav" data-page="notes"><span class="nav-icon">▧</span>Smart Notes</button>
+ <button class="nav" data-page="practice"><span class="nav-icon">◇</span>Practice Center</button>
+
+ <div class="section">SYSTEM</div>
+ <button class="nav" data-page="settings"><span class="nav-icon">⚙</span>Settings</button>
+
+ <div class="side-footer">PROJECT ABOARD<br>VERSION 1.0 · FOUNDATION</div>
+</aside>
+
+<main class="main">
+ <header class="topbar">
+  <div>
+   <h1 id="pageTitle">AI Tutor</h1>
+   <p id="pageSubtitle">Your personal learning assistant.</p>
+  </div>
+  <div class="status">● WORKSPACE READY</div>
+ </header>
+
+ <section class="page active" id="page-tutor">
+  <div class="tutor-layout">
+   <div class="card">
+    <h3>✦ Tutor Configuration</h3>
+    <div class="field">
+     <label>SUBJECT</label>
+     <select id="subject">
+      <option>General Learning</option><option>Mathematics</option>
+      <option>Science</option><option>English</option>
+      <option>Bahasa Melayu</option><option>Chinese</option>
+      <option>History</option><option>Geography</option>
+      <option>Information Technology</option><option>Law</option>
+      <option>Psychology</option>
+     </select>
+    </div>
+    <div class="field">
+     <label>LEARNING MODE</label>
+     <div class="mode-list">
+      <button class="mode active" data-mode="Topic Mode"><strong>📖 Topic Mode</strong><small>Learn a topic step by step</small></button>
+      <button class="mode" data-mode="Homework Mode"><strong>✏️ Homework Mode</strong><small>Understand your exercises</small></button>
+      <button class="mode" data-mode="Exam Prep Mode"><strong>🎯 Exam Prep Mode</strong><small>Prepare for examinations</small></button>
+      <button class="mode" data-mode="Free Chat"><strong>💬 Free Chat</strong><small>Ask learning questions</small></button>
+      <button class="mode" data-mode="Lesson Recap"><strong>📝 Lesson Recap</strong><small>Review lesson content</small></button>
+     </div>
+    </div>
+    <div class="field">
+     <label>EXPLANATION LEVEL</label>
+     <select id="level"><option>Beginner</option><option selected>Intermediate</option><option>Advanced</option></select>
+    </div>
+    <div class="field">
+     <label>RESPONSE LANGUAGE</label>
+     <select id="language"><option selected>中文</option><option>English</option><option>Bahasa Melayu</option></select>
+    </div>
+    <p class="notice">Preferences are saved locally on this device.</p>
+   </div>
+
+   <div class="card chat">
+    <div class="chat-head">
+     <div><strong>AI Learning Conversation</strong><small id="modeLabel">Topic Mode · General Learning</small></div>
+     <button class="btn" id="clearChat">Clear Chat</button>
+    </div>
+    <div class="messages" id="messages">
+     <div class="welcome" id="welcome">
+      <div class="welcome-icon">✦</div>
+      <h2>What would you like to learn?</h2>
+      <p>Your learning workspace is ready.<br>Choose a subject and start exploring.</p>
+      <div class="suggestions">
+       <button class="suggestion">Explain a difficult concept</button>
+       <button class="suggestion">Help me revise a chapter</button>
+       <button class="suggestion">Create a study summary</button>
+       <button class="suggestion">Give me an example</button>
+      </div>
+     </div>
+    </div>
+    <div class="composer">
+     <textarea id="prompt" placeholder="Type your learning question here..."></textarea>
+     <div class="composer-bottom">
+      <small>Enter to send · Shift + Enter for a new line</small>
+      <button class="primary" id="send">Send ↗</button>
+     </div>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <section class="page" id="page-dashboard">
+  <div class="card">
+   <h3>Welcome to PROJECT ABOARD</h3>
+   <p style="font-size:12px;color:var(--muted);line-height:1.8">
+    Your personal learning workspace. Continue learning and review your progress.
+   </p>
+   <button class="primary" onclick="showPage('tutor')">Open AI Tutor ↗</button>
+  </div>
+  <div class="stats">
+   <div class="stat"><small>QUESTIONS SENT</small><strong id="statMessages">0</strong></div>
+   <div class="stat"><small>LEARNING SESSIONS</small><strong id="statSessions">0</strong></div>
+   <div class="stat"><small>SAVED CONVERSATIONS</small><strong id="statHistory">0</strong></div>
+  </div>
+ </section>
+
+ <section class="page" id="page-history">
+  <div class="card">
+   <h3>Learning History</h3>
+   <div id="historyList">No learning history yet.</div>
+   <button class="btn" id="exportHistory">Export History JSON</button>
+  </div>
+ </section>
+
+ <section class="page" id="page-whiteboard">
+  <div class="card"><h3>AI Whiteboard</h3>
+   <p style="color:var(--muted);font-size:12px">Whiteboard module — planned for Phase 02 integration.</p>
+  </div>
+ </section>
+ <section class="page" id="page-library">
+  <div class="card"><h3>Smart Library</h3>
+   <p style="color:var(--muted);font-size:12px">Document upload and library management — planned for Phase 04.</p>
+  </div>
+ </section>
+ <section class="page" id="page-notes">
+  <div class="card"><h3>Smart Notes</h3>
+   <p style="color:var(--muted);font-size:12px">Cornell notes and AI summaries — planned for Phase 05.</p>
+  </div>
+ </section>
+ <section class="page" id="page-practice">
+  <div class="card"><h3>Practice Center</h3>
+   <p style="color:var(--muted);font-size:12px">Practice questions and error book — planned for Phase 06.</p>
+  </div>
+ </section>
+
+ <section class="page" id="page-settings">
+  <div class="card">
+   <h3>Workspace Settings</h3>
+   <div class="setting-row"><strong>Local Storage</strong><p>Preferences and conversation history are stored in this browser.</p></div>
+   <div class="setting-row"><strong>Export Workspace</strong><p>Download your saved learning data.</p><button class="btn" id="exportData">Export Data</button></div>
+   <div class="setting-row"><strong>Clear Workspace Data</strong><p>Delete all saved data on this browser. This cannot be undone.</p><button class="btn" id="clearData">Clear Local Data</button></div>
+   <div class="setting-row"><strong>AI Connection</strong><p>AI responses are currently demonstration responses. A secure backend connection is required for real AI tutoring.</p></div>
+  </div>
+ </section>
+</main>
+</div>
+
+<nav class="mobile-nav">
+ <button onclick="showPage('tutor')"><span>✦</span>Tutor</button>
+ <button onclick="showPage('dashboard')"><span>▦</span>Home</button>
+ <button onclick="showPage('history')"><span>◷</span>History</button>
+ <button onclick="showPage('settings')"><span>⚙</span>Settings</button>
+</nav>
+
+<script>
+const $=id=>document.getElementById(id);
+const KEY="project_aboard_v1";
+
+let state={
+ mode:"Topic Mode",
+ messages:[],
+ history:[],
+ sessions:0
+};
+
+function load(){
+ try{
+  const saved=localStorage.getItem(KEY);
+  if(saved)state={...state,...JSON.parse(saved)};
+ }catch(e){console.warn("Storage unavailable",e)}
+}
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(state))}
+ catch(e){alert("Storage is full or unavailable.")}
+}
+
+const pageInfo={
+ tutor:["AI Tutor","Your personal learning assistant."],
+ dashboard:["Dashboard","Your learning workspace overview."],
+ history:["Learning History","Review your previous learning activity."],
+ whiteboard:["AI Whiteboard","Your interactive learning canvas."],
+ library:["Smart Library","Your learning materials."],
+ notes:["Smart Notes","Your personal study notes."],
+ practice:["Practice Center","Test and strengthen your knowledge."],
+ settings:["Settings","Manage your workspace."]
+};
+
+function showPage(name){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ $("page-"+name).classList.add("active");
+ document.querySelectorAll(".nav").forEach(b=>{
+  b.classList.toggle("active",b.dataset.page===name);
+ });
+ $("pageTitle").textContent=pageInfo[name][0];
+ $("pageSubtitle").textContent=pageInfo[name][1];
+ refresh();
+}
+
+document.querySelectorAll(".nav").forEach(b=>{
+ b.addEventListener("click",()=>showPage(b.dataset.page));
+});
+
+function updateMode(){
+ $("modeLabel").textContent=state.mode+" · "+$("subject").value;
+}
+document.querySelectorAll(".mode").forEach(b=>{
+ b.addEventListener("click",()=>{
+  document.querySelectorAll(".mode").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  state.mode=b.dataset.mode;
+  updateMode();save();
+ });
+});
+$("subject").addEventListener("change",updateMode);
+
+function addMessage(role,text){
+ const welcome=$("welcome");
+ if(welcome)welcome.remove();
+
+ const row=document.createElement("div");
+ row.className="message "+role;
+ const avatar=document.createElement("div");
+ avatar.className="avatar";
+ avatar.textContent=role==="user"?"U":"✦";
+
+ const content=document.createElement("div");
+ const meta=document.createElement("div");
+ meta.className="meta";
+ meta.textContent=role==="user"?"YOU":"AI TUTOR · DEMO";
+
+ const bubble=document.createElement("div");
+ bubble.className="bubble";
+ bubble.textContent=text;
+
+ content.append(meta,bubble);
+ row.append(avatar,content);
+ $("messages").append(row);
+ $("messages").scrollTop=$("messages").scrollHeight;
+}
+
+function demoReply(question){
+ const subject=$("subject").value;
+ const mode=state.mode;
+ const level=$("level").value;
+ const language=$("language").value;
+
+ if(language==="中文"){
+  return "【AI Tutor 演示模式】\n\n"+
+   "科目："+subject+"\n"+
+   "模式："+mode+"\n"+
+   "程度："+level+"\n\n"+
+   "你的问题：\n"+question+
+   "\n\n建议学习流程：\n"+
+   "1. 找出问题涉及的核心概念。\n"+
+   "2. 把复杂内容拆分成较小部分。\n"+
+   "3. 通过例子理解每个部分。\n"+
+   "4. 尝试用自己的话解释。\n"+
+   "5. 最后进行练习和复习。\n\n"+
+   "注意：这只是界面演示回复，不是真正的 AI 学科答案。接入安全的 AI 后端后，才能进行实际的个性化教学。";
+ }
+ if(language==="Bahasa Melayu"){
+  return "【Mod Demonstrasi】\n\nSubjek: "+subject+
+   "\nMod: "+mode+"\nTahap: "+level+
+   "\n\nSoalan anda: "+question+
+   "\n\nCadangan pembelajaran:\n1. Kenal pasti konsep utama.\n2. Bahagikan topik kepada bahagian kecil.\n3. Gunakan contoh.\n4. Terangkan semula dengan ayat sendiri.\n5. Buat latihan.\n\nIni ialah jawapan demonstrasi, bukan jawapan AI sebenar.";
+ }
+ return "【AI Tutor Demo Mode】\n\nSubject: "+subject+
+  "\nMode: "+mode+"\nLevel: "+level+
+  "\n\nYour question: "+question+
+  "\n\nSuggested learning steps:\n1. Identify the main concept.\n2. Break it into smaller parts.\n3. Study examples.\n4. Explain it in your own words.\n5. Complete practice questions.\n\nThis is a demonstration response, not a real AI-generated answer. A secure backend is required for actual tutoring.";
+}
+
+function send(){
+ const question=$("prompt").value.trim();
+ if(!question)return;
+
+ const subject=$("subject").value;
+ const mode=state.mode;
+ addMessage("user",question);
+
+ state.messages.push({
+  role:"user",text:question,subject,mode,time:new Date().toISOString()
+ });
+ $("prompt").value="";
+ save();refresh();
+
+ const reply=demoReply(question);
+ setTimeout(()=>{
+  addMessage("assistant",reply);
+  state.messages.push({
+   role:"assistant",text:reply,subject,mode,time:new Date().toISOString()
+  });
+  state.history.unshift({
+   question,subject,mode,time:new Date().toLocaleString()
+  });
+  state.sessions++;
+  save();refresh();
+ },250);
+}
+
+$("send").addEventListener("click",send);
+$("prompt").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.shiftKey){
+  e.preventDefault();send();
+ }
+});
+
+document.querySelectorAll(".suggestion").forEach(b=>{
+ b.addEventListener("click",()=>{
+  $("prompt").value=b.textContent;
+  $("prompt").focus();
+ });
+});
+
+$("clearChat").addEventListener("click",()=>{
+ if(!confirm("Clear the current conversation?"))return;
+ state.messages=[];
+ $("messages").innerHTML=
+ '<div class="welcome" id="welcome"><div class="welcome-icon">✦</div><h2>What would you like to learn?</h2><p>Your learning workspace is ready.<br>Choose a subject and start exploring.</p></div>';
+ save();refresh();
+});
+
+function refresh(){
+ $("statMessages").textContent=state.messages.filter(m=>m.role==="user").length;
+ $("statSessions").textContent=state.sessions;
+ $("statHistory").textContent=state.history.length;
+
+ const list=$("historyList");
+ list.innerHTML="";
+ if(!state.history.length){
+  list.textContent="No learning history yet.";
+ }else{
+  state.history.forEach(item=>{
+   const row=document.createElement("div");
+   row.className="history-item";
+   const title=document.createElement("strong");
+   title.textContent=item.subject+" · "+item.mode;
+   const detail=document.createElement("small");
+   detail.textContent=item.question+" — "+item.time;
+   row.append(title,detail);
+   list.append(row);
+  });
+ }
+}
+
+function exportData(){
+ const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="project-aboard-backup.json";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+$("exportHistory").addEventListener("click",exportData);
+$("exportData").addEventListener("click",exportData);
+
+$("clearData").addEventListener("click",()=>{
+ if(!confirm("Permanently delete all PROJECT ABOARD data on this browser?"))return;
+ localStorage.removeItem(KEY);
+ location.reload();
+});
+
+load();
+document.querySelectorAll(".mode").forEach(b=>{
+ b.classList.toggle("active",b.dataset.mode===state.mode);
+});
+updateMode();
+refresh();
+</script>
+</body>
+</html>
