@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROJECT ABOARD V2</title>
+<style>
+:root{
+  --bg:#090b13;
+  --panel:#111522;
+  --card:#151b2b;
+  --border:#293149;
+  --text:#edf0ff;
+  --muted:#929bb5;
+  --purple:#806cff;
+  --blue:#478cff;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,sans-serif;
+}
+button{font:inherit;cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{
+  width:245px;flex-shrink:0;
+  background:#0d101b;border-right:1px solid var(--border);
+  padding:22px 15px;display:flex;flex-direction:column;
+}
+.logo{font-weight:900;font-size:18px;letter-spacing:1px;padding:4px 9px 30px}
+.logo span{color:#a394ff}
+.nav-label{
+  font-size:10px;color:#65708d;letter-spacing:1.5px;
+  padding:12px 10px 8px;
+}
+.nav-btn{
+  width:100%;display:flex;align-items:center;gap:12px;
+  padding:12px;border:0;border-radius:9px;
+  background:transparent;color:#aab3cc;text-align:left;
+  margin-bottom:4px;font-size:13px;
+}
+.nav-btn:hover,.nav-btn.active{
+  background:#25213e;color:white;
+}
+.nav-btn.active{border-left:3px solid var(--purple)}
+.sidebar-bottom{margin-top:auto}
+.main{flex:1;min-width:0;padding:27px 30px}
+.topbar{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:15px;margin-bottom:35px;
+}
+.topbar small{color:var(--muted)}
+.top-actions{display:flex;gap:9px}
+.top-actions button{
+  background:var(--card);color:var(--text);
+  border:1px solid var(--border);padding:9px 13px;border-radius:9px;
+}
+.welcome h1{font-size:30px;margin:0 0 8px}
+.welcome p{color:var(--muted);margin:0;font-size:14px}
+.stats{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:15px;margin:27px 0 35px;
+}
+.stat{
+  background:linear-gradient(135deg,#171c30,#111522);
+  border:1px solid var(--border);border-radius:13px;padding:20px;
+}
+.stat small{color:var(--muted);font-size:12px}
+.stat h2{font-size:27px;margin:12px 0 0;color:#a99aff}
+.section-title{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:17px;
+}
+.section-title h2{font-size:17px;margin:0}
+.section-title span{color:var(--muted);font-size:12px}
+.modules{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:15px;
+}
+.module{
+  text-align:left;background:var(--card);
+  color:var(--text);border:1px solid var(--border);
+  border-radius:13px;padding:20px;min-height:145px;
+  transition:.2s;
+}
+.module:hover{
+  border-color:var(--purple);transform:translateY(-2px);
+  background:#1b2035;
+}
+.module .icon{font-size:25px;margin-bottom:17px}
+.module h3{font-size:14px;margin:0 0 7px}
+.module p{font-size:12px;color:var(--muted);margin:0}
+.module .arrow{float:right;color:#a99aff}
+.activity{
+  margin-top:30px;background:var(--panel);
+  border:1px solid var(--border);border-radius:13px;padding:20px;
+}
+.activity p{color:var(--muted);font-size:13px}
+.page{
+  display:none;
+}
+.page.active{display:block}
+.placeholder{
+  margin-top:25px;padding:35px;
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:14px;
+}
+.placeholder h2{margin-top:0}
+.placeholder p{color:var(--muted);line-height:1.7}
+.back-btn{
+  padding:10px 15px;border-radius:9px;
+  color:white;background:#25213e;border:1px solid var(--border);
+}
+.mobile-menu{display:none}
+@media(max-width:1000px){
+  .modules{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+  .sidebar{
+    position:fixed;z-index:10;left:-260px;top:0;bottom:0;
+    transition:.25s;box-shadow:10px 0 30px #0008;
+  }
+  .sidebar.open{left:0}
+  .main{padding:19px 15px 35px}
+  .mobile-menu{display:block}
+  .topbar{margin-bottom:28px}
+  .welcome h1{font-size:25px}
+  .stats{gap:8px}
+  .stat{padding:13px}
+  .stat h2{font-size:22px}
+  .stat small{font-size:10px}
+  .modules{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .module{padding:15px;min-height:135px}
+  .module h3{font-size:13px}
+  .module p{font-size:11px}
+}
+@media(max-width:380px){
+  .stats{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<aside class="sidebar" id="sidebar">
+  <div class="logo">PROJECT <span>ABOARD</span></div>
+
+  <div class="nav-label">WORKSPACE</div>
+  <button class="nav-btn active" onclick="showPage('home',this)">⌂ Dashboard</button>
+  <button class="nav-btn" onclick="showPage('whiteboard',this)">✎ AI Whiteboard</button>
+  <button class="nav-btn" onclick="showPage('tutor',this)">✧ AI Tutor</button>
+
+  <div class="nav-label">LEARNING TOOLS</div>
+  <button class="nav-btn" onclick="showPage('library',this)">▣ Smart Library</button>
+  <button class="nav-btn" onclick="showPage('notes',this)">▤ Smart Notes</button>
+  <button class="nav-btn" onclick="showPage('practice',this)">▧ Practice Center</button>
+  <button class="nav-btn" onclick="showPage('courses',this)">▱ Course Center</button>
+  <button class="nav-btn" onclick="showPage('visual',this)">◈ Visual Learning</button>
+  <button class="nav-btn" onclick="showPage('language',this)">文 Language Lab</button>
+
+  <div class="nav-label">PERSONAL</div>
+  <button class="nav-btn" onclick="showPage('tracker',this)">◷ Study Tracker</button>
+  <button class="nav-btn" onclick="showPage('voice',this)">♫ AI Voice Studio</button>
+
+  <div class="sidebar-bottom">
+    <button class="nav-btn" onclick="showPage('settings',this)">⚙ Settings</button>
+  </div>
+</aside>
+
+<main class="main">
+
+<div class="topbar">
+  <div>
+    <button class="mobile-menu" onclick="toggleMenu()">☰</button>
+    <small>YOUR PERSONAL LEARNING WORKSPACE</small>
+  </div>
+  <div class="top-actions">
+    <button onclick="showPage('settings')">⚙ Settings</button>
+  </div>
+</div>
+
+<section class="page active" id="page-home">
+  <div class="welcome">
+    <h1>Welcome Back.</h1>
+    <p>Your learning space is ready. What would you like to work on today?</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <small>COURSES</small>
+      <h2 id="courseCount">0</h2>
+    </div>
+    <div class="stat">
+      <small>STUDY HOURS</small>
+      <h2 id="studyHours">0h</h2>
+    </div>
+    <div class="stat">
+      <small>ACTIVITIES</small>
+      <h2 id="activityCount">0</h2>
+    </div>
+  </div>
+
+  <div class="section-title">
+    <h2>Learning Systems</h2>
+    <span>10 Modules</span>
+  </div>
+
+  <div class="modules">
+    <button class="module" onclick="openWhiteboard()">
+      <div class="icon">✎</div>
+      <h3>AI Whiteboard <span class="arrow">↗</span></h3>
+      <p>Draw, write and explore ideas.</p>
+    </button>
+
+    <button class="module" onclick="showPage('tutor')">
+      <div class="icon">✧</div>
+      <h3>AI Tutor <span class="arrow">↗</span></h3>
+      <p>Your personal learning assistant.</p>
+    </button>
+
+    <button class="module" onclick="showPage('library')">
+      <div class="icon">▣</div>
+      <h3>Smart Library <span class="arrow">↗</span></h3>
+      <p>Keep your learning materials.</p>
+    </button>
+
+    <button class="module" onclick="showPage('notes')">
+      <div class="icon">▤</div>
+      <h3>Smart Notes <span class="arrow">↗</span></h3>
+      <p>Create and organize notes.</p>
+    </button>
+
+    <button class="module" onclick="showPage('practice')">
+      <div class="icon">▧</div>
+      <h3>Practice Center <span class="arrow">↗</span></h3>
+      <p>Practice and review your knowledge.</p>
+    </button>
+
+    <button class="module" onclick="showPage('courses')">
+      <div class="icon">▱</div>
+      <h3>Course Center <span class="arrow">↗</span></h3>
+      <p>Manage your learning courses.</p>
+    </button>
+
+    <button class="module" onclick="showPage('visual')">
+      <div class="icon">◈</div>
+      <h3>Visual Learning <span class="arrow">↗</span></h3>
+      <p>Explore visual learning materials.</p>
+    </button>
+
+    <button class="module" onclick="showPage('language')">
+      <div class="icon">文</div>
+      <h3>Language Lab <span class="arrow">↗</span></h3>
+      <p>Develop your language skills.</p>
+    </button>
+
+    <button class="module" onclick="showPage('tracker')">
+      <div class="icon">◷</div>
+      <h3>Study Tracker <span class="arrow">↗</span></h3>
+      <p>Keep track of your progress.</p>
+    </button>
+
+    <button class="module" onclick="showPage('voice')">
+      <div class="icon">♫</div>
+      <h3>AI Voice Studio <span class="arrow">↗</span></h3>
+      <p>Explore voice-based learning.</p>
+    </button>
+  </div>
+
+  <div class="activity">
+    <div class="section-title">
+      <h2>Recent Activity</h2>
+      <span>Learning History</span>
+    </div>
+    <p id="recentActivity">No activity yet. Start exploring your workspace!</p>
+  </div>
+</section>
+
+<section class="page" id="page-whiteboard">
+  <div class="placeholder">
+    <h2>✎ AI Whiteboard</h2>
+    <p>Open your interactive whiteboard to write, draw and organize your ideas.</p>
+    <button class="back-btn" onclick="openWhiteboard()">Open AI Whiteboard ↗</button>
+  </div>
+</section>
+
+<section class="page" id="page-tutor">
+  <div class="placeholder">
+    <h2>✧ AI Tutor</h2>
+    <p>Your personal AI learning assistant.</p>
+    <p>Phase 03 — AI Tutor development.</p>
+  </div>
+</section>
+
+<section class="page" id="page-library">
+  <div class="placeholder">
+    <h2>▣ Smart Library</h2>
+    <p>Your learning materials and resources workspace.</p>
+    <p>Phase 04 — Smart Library development.</p>
+  </div>
+</section>
+
+<section class="page" id="page-notes">
+  <div class="placeholder">
+    <h2>▤ Smart Notes</h2>
+    <p>Your personal notes and knowledge organization space.</p>
+    <p>Phase 05 — Smart Notes development.</p>
+  </div>
+</section>
+
+<section class="page" id="page-practice">
+  <div class="placeholder">
+    <h2>▧ Practice Center</h2>
+    <p>Practice questions and review tools.</p>
+    <p>Phase 06 — Practice Center development.</p>
+  </div>
+</section>
+
+<section class="page" id="page-courses">
+  <div class="placeholder">
+    <h2>▱ Course Center</h2>
+    <p>Organize your courses and learning materials.</p>
+    <p>Phase 06 — Course Center development.</p>
+  </div>
+</section>
+
+<section class="page" id="page-visual">
+  <div class="placeholder">
+    <h2>◈ Visual Learning</h2>
+    <p>Visual lessons, learning videos and interactive content.</p>
+    <p>Phase 07 — Visual Learning development.</p>
+  </div>
+</section>
+
+<section class="page" id="page-language">
+  <div class="placeholder">
+    <h2>文 Language Lab</h2>
+    <p>Language learning and practice workspace.</p>
+    <p>Phase 07 — Language Lab development.</p>
+  </div>
+</section>
+
+<section class="page" id="page-tracker">
+  <div class="placeholder">
+    <h2>◷ Study Tracker</h2>
+    <p>Your study activity and progress dashboard.</p>
+    <p>Phase 07 — Study Tracker development.</p>
+  </div>
+</section>
+
+<section class="page" id="page-voice">
+  <div class="placeholder">
+    <h2>♫ AI Voice Studio</h2>
+    <p>Voice learning and audio tools.</p>
+    <p>Phase 07 — AI Voice Studio development.</p>
+  </div>
+</section>
+
+<section class="page" id="page-settings">
+  <div class="placeholder">
+    <h2>⚙ Settings</h2>
+    <p>PROJECT ABOARD V2 preferences.</p>
+    <p>Theme: Dark Technology</p>
+    <p>Storage: Local Browser Storage</p>
+    <button class="back-btn" onclick="resetData()">Reset Dashboard Data</button>
+  </div>
+</section>
+
+</main>
+</div>
+
+<script>
+const activityKey="aboard_v2_activity";
+const statKey="aboard_v2_stats";
+
+function showPage(name,button){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  const page=document.getElementById("page-"+name);
+  if(page)page.classList.add("active");
+
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+  if(button)button.classList.add("active");
+  else{
+    const nav=[...document.querySelectorAll(".nav-btn")];
+    const match=nav.find(b=>b.getAttribute("onclick")?.includes("'"+name+"'"));
+    if(match)match.classList.add("active");
+  }
+
+  if(name!=="home")recordActivity(name);
+  document.getElementById("sidebar").classList.remove("open");
+  window.scrollTo(0,0);
+}
+
+function openWhiteboard(){
+  location.href="whiteboard.html";
+}
+
+function toggleMenu(){
+  document.getElementById("sidebar").classList.toggle("open");
+}
+
+function recordActivity(name){
+  let items=[];
+  try{items=JSON.parse(localStorage.getItem(activityKey)||"[]")}catch(e){}
+  items.unshift({
+    name:name,
+    time:new Date().toLocaleString()
+  });
+  items=items.slice(0,10);
+  localStorage.setItem(activityKey,JSON.stringify(items));
+  updateActivity();
+}
+
+function updateActivity(){
+  let items=[];
+  try{items=JSON.parse(localStorage.getItem(activityKey)||"[]")}catch(e){}
+  document.getElementById("activityCount").textContent=items.length;
+  document.getElementById("recentActivity").textContent=
+    items.length
+    ?items[0].name.toUpperCase()+" · "+items[0].time
+    :"No activity yet. Start exploring your workspace!";
+}
+
+function resetData(){
+  if(!confirm("Reset PROJECT ABOARD V2 dashboard data?"))return;
+  localStorage.removeItem(activityKey);
+  updateActivity();
+  alert("Dashboard data has been reset.");
+}
+
+updateActivity();
+</script>
+
+</body>
+</html>
