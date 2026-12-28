@@ -1,364 +1,535 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Whiteboard | PROJECT ABOARD</title>
+<title>PROJECT ABOARD — AI Whiteboard</title>
 <style>
 :root{
-  --bg:#080a12;
-  --panel:#111522;
-  --panel2:#191f30;
-  --border:#2a334c;
-  --text:#edf0ff;
-  --muted:#929bb5;
-  --purple:#7865ed;
-  --blue:#4b8cff;
+  --bg:#080a12;--panel:#111522;--panel2:#171d2d;
+  --line:#252d42;--text:#edf0ff;--muted:#8992ad;
+  --accent:#8b75ff;--blue:#4b9cff;--danger:#ff647c;
 }
 *{box-sizing:border-box}
 body{
   margin:0;background:var(--bg);color:var(--text);
-  font-family:Arial,sans-serif;
+  font-family:Inter,Arial,sans-serif;overflow:hidden;
 }
-header{
-  min-height:66px;padding:12px 20px;
-  display:flex;align-items:center;justify-content:space-between;
-  gap:12px;background:#101421;border-bottom:1px solid var(--border);
+button,input,select{font:inherit}
+button{
+  background:var(--panel2);color:var(--text);
+  border:1px solid var(--line);border-radius:9px;
+  padding:9px 12px;cursor:pointer;
+}
+button:hover{border-color:var(--accent)}
+button.active{background:#30265c;border-color:var(--accent)}
+button.danger{color:var(--danger)}
+.topbar{
+  height:60px;background:var(--panel);
+  border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:10px;
+  padding:0 16px;
 }
 .brand{font-weight:800;letter-spacing:1px}
-.brand span{color:#9b8bff}
-button{
-  font:inherit;color:var(--text);cursor:pointer;
-  background:var(--panel2);border:1px solid var(--border);
-  padding:9px 12px;border-radius:9px;
-}
-button:hover{border-color:var(--purple)}
-button.active{background:#40358b;border-color:#8878ff}
-.primary{background:linear-gradient(135deg,#6654d9,#467de9);border:0}
-main{max-width:1600px;margin:auto;padding:18px}
-.heading{margin-bottom:16px}
-.heading h1{font-size:23px;margin:0 0 5px}
-.heading p{color:var(--muted);font-size:13px;margin:0}
-.toolbar{
-  display:flex;flex-wrap:wrap;align-items:center;
-  gap:9px;background:var(--panel);
-  border:1px solid var(--border);
-  padding:12px;border-radius:13px;margin-bottom:14px;
-}
-.group{
-  display:flex;flex-wrap:wrap;align-items:center;
-  gap:6px;padding-right:12px;border-right:1px solid var(--border);
-}
-.group:last-child{border:0}
-.tool{min-width:43px;text-align:center}
-.tool small{display:block;font-size:10px;color:var(--muted);margin-top:3px}
-label{color:var(--muted);font-size:12px;display:flex;align-items:center;gap:7px}
-input[type=color]{width:34px;height:32px;border:0;background:none;cursor:pointer}
-input[type=range]{width:90px;accent-color:var(--purple)}
+.brand span{color:var(--accent)}
+.topbar .spacer{flex:1}
+.status{font-size:12px;color:var(--muted)}
 .workspace{
-  background:#0e1220;border:1px solid var(--border);
-  border-radius:14px;padding:10px;
+  display:flex;height:calc(100vh - 60px);
 }
+.sidebar{
+  width:220px;background:var(--panel);
+  border-right:1px solid var(--line);
+  padding:15px;display:flex;flex-direction:column;gap:12px;
+  overflow-y:auto;
+}
+.section-label{
+  font-size:10px;color:var(--muted);
+  letter-spacing:1.5px;font-weight:700;margin:5px 0;
+}
+.tool-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:7px;
+}
+.tool-grid button{font-size:12px;padding:11px 5px}
+.sidebar input,.sidebar select{
+  width:100%;background:var(--bg);color:var(--text);
+  border:1px solid var(--line);border-radius:8px;
+  padding:9px;
+}
+.color-row{display:flex;align-items:center;gap:9px}
+input[type=color]{
+  width:40px;height:35px;padding:2px;
+  background:var(--panel2);border:1px solid var(--line);
+  border-radius:8px;
+}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.canvas-area{
+  flex:1;min-width:0;display:flex;
+  flex-direction:column;padding:14px;gap:10px;
+}
+.canvas-toolbar{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+}
+.canvas-toolbar select{max-width:180px}
 .canvas-wrap{
-  width:100%;height:calc(100vh - 260px);
-  min-height:390px;max-height:850px;
-  background:white;border-radius:9px;overflow:hidden;
-  touch-action:none;
+  flex:1;min-height:0;position:relative;
+  background:#fff;border-radius:12px;overflow:hidden;
+  border:1px solid var(--line);
+  box-shadow:0 10px 40px #0005;
 }
-canvas{display:block;width:100%;height:100%;touch-action:none}
-.status{
-  display:flex;justify-content:space-between;flex-wrap:wrap;
-  gap:8px;padding:11px 4px 2px;color:var(--muted);font-size:12px;
+canvas{width:100%;height:100%;display:block;touch-action:none}
+.bottom-info{
+  color:var(--muted);font-size:11px;
+  display:flex;justify-content:space-between;gap:10px;
 }
-.note{color:var(--muted);font-size:12px;margin:12px 3px}
-@media(max-width:650px){
-  header{padding:12px}
-  .brand{font-size:13px}
-  header button{font-size:11px;padding:8px}
-  main{padding:10px}
-  .heading h1{font-size:20px}
-  .toolbar{gap:7px;padding:9px}
-  .group{padding-right:7px;gap:4px}
-  .tool{min-width:37px;padding:8px;font-size:12px}
-  .canvas-wrap{height:calc(100vh - 310px);min-height:350px}
-  input[type=range]{width:60px}
+.pages-list{display:flex;flex-direction:column;gap:6px}
+.page-item{
+  display:flex;align-items:center;gap:5px;
+}
+.page-item button:first-child{flex:1;text-align:left}
+.small{font-size:11px;padding:7px}
+@media(max-width:700px){
+  .sidebar{width:155px;padding:9px}
+  .canvas-area{padding:8px}
+  .topbar{padding:0 9px}
+  .brand{font-size:12px}
+  .topbar button{padding:7px;font-size:11px}
+  .tool-grid button{font-size:10px;padding:9px 2px}
+  .sidebar input,.sidebar select{font-size:11px}
+}
+@media(max-width:480px){
+  .sidebar{width:125px}
+  .canvas-area{padding:6px}
+  .status{display:none}
 }
 </style>
 </head>
-
 <body>
-<header>
+
+<header class="topbar">
+  <button onclick="location.href='v2.html'">← Dashboard</button>
   <div class="brand">PROJECT <span>ABOARD</span></div>
-  <div style="display:flex;gap:8px">
-    <button onclick="location.href='index.html'">← Dashboard</button>
-    <button class="primary" onclick="exportPNG()">Export PNG</button>
-  </div>
+  <div class="spacer"></div>
+  <div class="status" id="saveStatus">All changes saved</div>
+  <button onclick="exportPNG()">Export PNG</button>
 </header>
 
-<main>
-  <div class="heading">
-    <h1>✦ AI Whiteboard</h1>
-    <p>Your interactive learning workspace.</p>
-  </div>
-
-  <div class="toolbar">
-    <div class="group">
-      <button class="tool active" onclick="setTool('pen',this)">✎<small>Pen</small></button>
-      <button class="tool" onclick="setTool('highlighter',this)">🖍<small>Highlighter</small></button>
-      <button class="tool" onclick="setTool('eraser',this)">▱<small>Eraser</small></button>
+<div class="workspace">
+  <aside class="sidebar">
+    <div>
+      <div class="section-label">DRAWING TOOLS</div>
+      <div class="tool-grid" id="toolGrid">
+        <button class="active" data-tool="pen">✏️ Pen</button>
+        <button data-tool="highlighter">🖍️ Highlight</button>
+        <button data-tool="eraser">◻ Eraser</button>
+        <button data-tool="text">T Text</button>
+        <button data-tool="line">╱ Line</button>
+        <button data-tool="rect">▭ Rectangle</button>
+        <button data-tool="circle">◯ Circle</button>
+        <button data-tool="arrow">➜ Arrow</button>
+      </div>
     </div>
 
-    <div class="group">
-      <button class="tool" onclick="setTool('line',this)">／<small>Line</small></button>
-      <button class="tool" onclick="setTool('rectangle',this)">▭<small>Rectangle</small></button>
-      <button class="tool" onclick="setTool('circle',this)">◯<small>Circle</small></button>
-      <button class="tool" onclick="setTool('arrow',this)">➜<small>Arrow</small></button>
+    <div>
+      <div class="section-label">BRUSH SETTINGS</div>
+      <div class="color-row">
+        <input type="color" id="color" value="#222222">
+        <span style="font-size:12px">Brush color</span>
+      </div>
+      <div style="margin-top:12px;font-size:12px">Brush size: <span id="sizeValue">4</span></div>
+      <input type="range" id="size" min="1" max="40" value="4">
+      <div style="margin-top:12px">
+        <input id="textInput" placeholder="Text to place..." maxlength="120">
+      </div>
     </div>
 
-    <div class="group">
-      <label>Color <input type="color" id="color" value="#20243a"></label>
-      <label>Size
-        <input type="range" id="size" min="1" max="35" value="4">
-        <span id="sizeValue">4</span>
-      </label>
+    <div>
+      <div class="section-label">EDIT</div>
+      <div class="tool-grid">
+        <button onclick="undo()">↶ Undo</button>
+        <button onclick="redo()">↷ Redo</button>
+        <button onclick="clearPage()" class="danger">Clear Page</button>
+        <button onclick="saveNow()">Save</button>
+      </div>
     </div>
 
-    <div class="group">
-      <button onclick="undo()">↶ Undo</button>
-      <button onclick="redo()">↷ Redo</button>
-      <button onclick="clearBoard()">⌫ Clear</button>
+    <div>
+      <div class="section-label">CANVAS</div>
+      <button style="width:100%" onclick="toggleCanvas()">☼ Toggle Light / Dark</button>
     </div>
-  </div>
 
-  <div class="workspace">
+    <div>
+      <div class="section-label">PAGES</div>
+      <div class="pages-list" id="pagesList"></div>
+      <button style="width:100%" onclick="addPage()">＋ New Page</button>
+    </div>
+
+    <div style="margin-top:auto">
+      <div class="section-label">PROJECT ABOARD V2</div>
+      <div style="font-size:10px;color:var(--muted)">Local workspace · Phase 02</div>
+    </div>
+  </aside>
+
+  <main class="canvas-area">
+    <div class="canvas-toolbar">
+      <strong id="pageTitle">Untitled Page</strong>
+      <div style="flex:1"></div>
+      <button class="small" onclick="renamePage()">Rename</button>
+      <button class="small" onclick="deletePage()">Delete</button>
+    </div>
+
     <div class="canvas-wrap" id="canvasWrap">
       <canvas id="board"></canvas>
     </div>
-    <div class="status">
-      <span id="toolStatus">Current tool: Pen</span>
-      <span id="saveStatus">Local autosave enabled</span>
-    </div>
-  </div>
 
-  <p class="note">
-    Your work is saved in this browser. Export your work as PNG to keep a separate copy.
-  </p>
-</main>
+    <div class="bottom-info">
+      <span>Mouse / Touch supported</span>
+      <span>Autosave enabled</span>
+    </div>
+  </main>
+</div>
 
 <script>
 const canvas=document.getElementById("board");
 const ctx=canvas.getContext("2d");
 const wrap=document.getElementById("canvasWrap");
-const KEY="project_aboard_ai_whiteboard_v1";
 
-let strokes=[];
-let undone=[];
+let pages=[];
+let currentPage=0;
 let tool="pen";
 let drawing=false;
 let start=null;
-let active=null;
+let activeStroke=null;
+let undoStack=[];
+let redoStack=[];
+let canvasDark=false;
+let saveTimer=null;
 
-function dimensions(){
-  return {w:wrap.clientWidth,h:wrap.clientHeight};
+function makePage(name){
+  return {id:Date.now()+Math.random(),name,strokes:[]};
 }
 
-function resize(){
-  const dpr=window.devicePixelRatio||1;
-  const {w,h}=dimensions();
-  canvas.width=Math.round(w*dpr);
-  canvas.height=Math.round(h*dpr);
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  redraw();
+function loadData(){
+  try{
+    const raw=localStorage.getItem("aboard_whiteboard_v2");
+    if(raw){
+      const data=JSON.parse(raw);
+      if(Array.isArray(data.pages)&&data.pages.length){
+        pages=data.pages;
+        currentPage=Math.min(data.currentPage||0,pages.length-1);
+        canvasDark=!!data.canvasDark;
+      }
+    }
+  }catch(e){}
+  if(!pages.length)pages=[makePage("Untitled Page")];
 }
 
-function setTool(name,button){
+function saveNow(){
+  try{
+    localStorage.setItem("aboard_whiteboard_v2",JSON.stringify({
+      pages,currentPage,canvasDark
+    }));
+    document.getElementById("saveStatus").textContent="All changes saved";
+  }catch(e){
+    document.getElementById("saveStatus").textContent="Storage full";
+  }
+}
+
+function scheduleSave(){
+  document.getElementById("saveStatus").textContent="Saving...";
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(saveNow,400);
+}
+
+function getPage(){return pages[currentPage]}
+
+function resizeCanvas(){
+  const rect=wrap.getBoundingClientRect();
+  const oldW=canvas.width,oldH=canvas.height;
+  const ratio=window.devicePixelRatio||1;
+  const w=Math.max(1,rect.width);
+  const h=Math.max(1,rect.height);
+
+  canvas.width=Math.round(w*ratio);
+  canvas.height=Math.round(h*ratio);
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+
+  render();
+}
+
+function point(e){
+  const r=canvas.getBoundingClientRect();
+  return {x:e.clientX-r.left,y:e.clientY-r.top};
+}
+
+function drawStroke(context,s){
+  if(!s)return;
+  context.save();
+  context.lineCap="round";
+  context.lineJoin="round";
+  context.lineWidth=s.size||4;
+  context.strokeStyle=s.color||"#222";
+  context.fillStyle=s.color||"#222";
+
+  if(s.tool==="eraser"){
+    context.globalCompositeOperation="destination-out";
+  }else if(s.tool==="highlighter"){
+    context.globalAlpha=.25;
+  }
+
+  const p=s.points||[];
+  if(s.tool==="pen"||s.tool==="eraser"||s.tool==="highlighter"){
+    if(!p.length){context.restore();return}
+    context.beginPath();
+    context.moveTo(p[0].x,p[0].y);
+    for(let i=1;i<p.length;i++)context.lineTo(p[i].x,p[i].y);
+    if(p.length===1)context.lineTo(p[0].x+.1,p[0].y+.1);
+    context.stroke();
+  }
+
+  if(s.tool==="line"){
+    context.beginPath();
+    context.moveTo(s.x1,s.y1);
+    context.lineTo(s.x2,s.y2);
+    context.stroke();
+  }
+
+  if(s.tool==="rect"){
+    context.strokeRect(s.x1,s.y1,s.x2-s.x1,s.y2-s.y1);
+  }
+
+  if(s.tool==="circle"){
+    const rx=(s.x2-s.x1)/2;
+    const ry=(s.y2-s.y1)/2;
+    context.beginPath();
+    context.ellipse(s.x1+rx,s.y1+ry,Math.abs(rx),Math.abs(ry),0,0,Math.PI*2);
+    context.stroke();
+  }
+
+  if(s.tool==="arrow"){
+    const dx=s.x2-s.x1,dy=s.y2-s.y1;
+    const angle=Math.atan2(dy,dx);
+    const head=12+s.size;
+    context.beginPath();
+    context.moveTo(s.x1,s.y1);
+    context.lineTo(s.x2,s.y2);
+    context.moveTo(s.x2,s.y2);
+    context.lineTo(s.x2-head*Math.cos(angle-Math.PI/6),s.y2-head*Math.sin(angle-Math.PI/6));
+    context.moveTo(s.x2,s.y2);
+    context.lineTo(s.x2-head*Math.cos(angle+Math.PI/6),s.y2-head*Math.sin(angle+Math.PI/6));
+    context.stroke();
+  }
+
+  if(s.tool==="text"){
+    context.font=`${Math.max(14,s.size*4)}px Arial`;
+    context.textBaseline="top";
+    context.fillText(s.text||"",s.x1,s.y1);
+  }
+
+  context.restore();
+}
+
+function render(){
+  const ratio=window.devicePixelRatio||1;
+  const w=canvas.width/ratio;
+  const h=canvas.height/ratio;
+  ctx.save();
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle=canvasDark?"#171a25":"#ffffff";
+  ctx.fillRect(0,0,w,h);
+
+  getPage().strokes.forEach(s=>drawStroke(ctx,s));
+  if(activeStroke)drawStroke(ctx,activeStroke);
+  ctx.restore();
+  document.getElementById("pageTitle").textContent=getPage().name;
+}
+
+function snapshot(){
+  undoStack.push(JSON.stringify(getPage().strokes));
+  if(undoStack.length>60)undoStack.shift();
+  redoStack=[];
+}
+
+function undo(){
+  if(!undoStack.length)return;
+  redoStack.push(JSON.stringify(getPage().strokes));
+  getPage().strokes=JSON.parse(undoStack.pop());
+  render();scheduleSave();
+}
+
+function redo(){
+  if(!redoStack.length)return;
+  undoStack.push(JSON.stringify(getPage().strokes));
+  getPage().strokes=JSON.parse(redoStack.pop());
+  render();scheduleSave();
+}
+
+function setTool(name){
   tool=name;
-  document.querySelectorAll(".tool").forEach(b=>b.classList.remove("active"));
-  button.classList.add("active");
-  document.getElementById("toolStatus").textContent=
-    "Current tool: "+name.charAt(0).toUpperCase()+name.slice(1);
+  document.querySelectorAll("[data-tool]").forEach(b=>{
+    b.classList.toggle("active",b.dataset.tool===name);
+  });
+}
+
+document.getElementById("toolGrid").addEventListener("click",e=>{
+  const b=e.target.closest("[data-tool]");
+  if(b)setTool(b.dataset.tool);
+});
+
+function getSettings(){
+  return {
+    tool,
+    color:document.getElementById("color").value,
+    size:Number(document.getElementById("size").value)
+  };
 }
 
 document.getElementById("size").addEventListener("input",e=>{
   document.getElementById("sizeValue").textContent=e.target.value;
 });
 
-function pos(e){
-  const r=canvas.getBoundingClientRect();
-  return {x:e.clientX-r.left,y:e.clientY-r.top};
-}
-
-function makeStroke(p){
-  return {
-    tool,
-    color:document.getElementById("color").value,
-    size:Number(document.getElementById("size").value),
-    points:[p]
-  };
-}
-
-function draw(s){
-  if(!s||!s.points.length)return;
-
-  const p=s.points;
-  ctx.save();
-  ctx.lineCap="round";
-  ctx.lineJoin="round";
-  ctx.lineWidth=s.size;
-  ctx.strokeStyle=s.color;
-  ctx.fillStyle=s.color;
-
-  if(s.tool==="highlighter"){
-    ctx.globalAlpha=.25;
-    ctx.lineWidth=s.size*3;
-  }
-
-  if(s.tool==="eraser"){
-    ctx.globalCompositeOperation="destination-out";
-    ctx.lineWidth=s.size*4;
-  }
-
-  ctx.beginPath();
-
-  if(["pen","highlighter","eraser"].includes(s.tool)){
-    ctx.moveTo(p[0].x,p[0].y);
-    for(let i=1;i<p.length;i++)ctx.lineTo(p[i].x,p[i].y);
-    if(p.length===1)ctx.lineTo(p[0].x+.1,p[0].y+.1);
-    ctx.stroke();
-  }else{
-    const a=p[0],b=p[p.length-1];
-
-    if(s.tool==="line"){
-      ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
-    }
-
-    if(s.tool==="rectangle"){
-      ctx.strokeRect(a.x,a.y,b.x-a.x,b.y-a.y);
-    }
-
-    if(s.tool==="circle"){
-      const rx=(b.x-a.x)/2,ry=(b.y-a.y)/2;
-      ctx.ellipse(a.x+rx,a.y+ry,Math.abs(rx),Math.abs(ry),0,0,Math.PI*2);
-      ctx.stroke();
-    }
-
-    if(s.tool==="arrow"){
-      const angle=Math.atan2(b.y-a.y,b.x-a.x);
-      const head=Math.max(12,s.size*4);
-      ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
-      ctx.moveTo(b.x,b.y);
-      ctx.lineTo(b.x-head*Math.cos(angle-Math.PI/6),b.y-head*Math.sin(angle-Math.PI/6));
-      ctx.moveTo(b.x,b.y);
-      ctx.lineTo(b.x-head*Math.cos(angle+Math.PI/6),b.y-head*Math.sin(angle+Math.PI/6));
-      ctx.stroke();
-    }
-  }
-  ctx.restore();
-}
-
-function redraw(){
-  const {w,h}=dimensions();
-  ctx.clearRect(0,0,w,h);
-  strokes.forEach(draw);
-  if(active)draw(active);
-}
-
-function save(){
-  try{
-    localStorage.setItem(KEY,JSON.stringify(strokes));
-    document.getElementById("saveStatus").textContent="✓ Saved locally";
-  }catch(e){
-    document.getElementById("saveStatus").textContent="Storage full — export your work";
-  }
-}
-
-function load(){
-  try{
-    const data=localStorage.getItem(KEY);
-    if(data)strokes=JSON.parse(data);
-  }catch(e){strokes=[];}
-}
-
 canvas.addEventListener("pointerdown",e=>{
   e.preventDefault();
   canvas.setPointerCapture(e.pointerId);
+  const p=point(e);
+  const settings=getSettings();
+
+  if(tool==="text"){
+    const value=document.getElementById("textInput").value.trim();
+    if(!value){document.getElementById("textInput").focus();return}
+    snapshot();
+    getPage().strokes.push({
+      tool:"text",x1:p.x,y1:p.y,text:value,
+      color:settings.color,size:settings.size
+    });
+    render();scheduleSave();return;
+  }
+
+  snapshot();
   drawing=true;
-  start=pos(e);
-  active=makeStroke(start);
+  start=p;
+
+  if(tool==="pen"||tool==="eraser"||tool==="highlighter"){
+    activeStroke={...settings,points:[p]};
+  }else{
+    activeStroke={...settings,x1:p.x,y1:p.y,x2:p.x,y2:p.y};
+  }
+  render();
 });
 
 canvas.addEventListener("pointermove",e=>{
-  if(!drawing||!active)return;
-  e.preventDefault();
-  const p=pos(e);
+  if(!drawing||!activeStroke)return;
+  const p=point(e);
 
-  if(["pen","highlighter","eraser"].includes(tool)){
-    active.points.push(p);
-  }else{
-    active.points=[start,p];
+  if(activeStroke.points)activeStroke.points.push(p);
+  else{
+    activeStroke.x2=p.x;
+    activeStroke.y2=p.y;
   }
-  redraw();
+  render();
 });
 
-function finish(){
-  if(!drawing||!active)return;
+function finishDrawing(){
+  if(!drawing)return;
   drawing=false;
-  strokes.push(active);
-  active=null;
-  undone=[];
-  save();
-  redraw();
+  if(activeStroke){
+    getPage().strokes.push(activeStroke);
+    activeStroke=null;
+    render();scheduleSave();
+  }
 }
 
-canvas.addEventListener("pointerup",finish);
-canvas.addEventListener("pointercancel",finish);
+canvas.addEventListener("pointerup",finishDrawing);
+canvas.addEventListener("pointercancel",finishDrawing);
+canvas.addEventListener("lostpointercapture",finishDrawing);
 
-function undo(){
-  if(!strokes.length)return;
-  undone.push(strokes.pop());
-  save();redraw();
+function addPage(){
+  const name=prompt("Page name:","New Page");
+  if(name===null)return;
+  pages.push(makePage(name.trim()||"New Page"));
+  currentPage=pages.length-1;
+  undoStack=[];redoStack=[];
+  render();renderPages();scheduleSave();
 }
 
-function redo(){
-  if(!undone.length)return;
-  strokes.push(undone.pop());
-  save();redraw();
+function switchPage(index){
+  if(index<0||index>=pages.length)return;
+  currentPage=index;
+  undoStack=[];redoStack=[];
+  render();renderPages();scheduleSave();
 }
 
-function clearBoard(){
-  if(!confirm("Clear the entire AI Whiteboard?"))return;
-  strokes=[];undone=[];
-  save();redraw();
+function renamePage(){
+  const name=prompt("Rename page:",getPage().name);
+  if(name===null)return;
+  getPage().name=name.trim()||"Untitled Page";
+  render();renderPages();scheduleSave();
+}
+
+function deletePage(){
+  if(pages.length<=1){
+    alert("At least one page must remain.");
+    return;
+  }
+  if(!confirm("Delete this page?"))return;
+  pages.splice(currentPage,1);
+  currentPage=Math.max(0,currentPage-1);
+  undoStack=[];redoStack=[];
+  render();renderPages();scheduleSave();
+}
+
+function renderPages(){
+  const list=document.getElementById("pagesList");
+  list.innerHTML="";
+  pages.forEach((page,index)=>{
+    const row=document.createElement("div");
+    row.className="page-item";
+    const btn=document.createElement("button");
+    btn.className="small"+(index===currentPage?" active":"");
+    btn.textContent=(index+1)+". "+page.name;
+    btn.onclick=()=>switchPage(index);
+    row.appendChild(btn);
+    list.appendChild(row);
+  });
+}
+
+function clearPage(){
+  if(!confirm("Clear everything on this page?"))return;
+  snapshot();
+  getPage().strokes=[];
+  render();scheduleSave();
+}
+
+function toggleCanvas(){
+  canvasDark=!canvasDark;
+  render();scheduleSave();
 }
 
 function exportPNG(){
-  const {w,h}=dimensions();
-  const output=document.createElement("canvas");
-  const scale=2;
-  output.width=w*scale;
-  output.height=h*scale;
-  const out=output.getContext("2d");
-  out.scale(scale,scale);
-  out.fillStyle="#ffffff";
-  out.fillRect(0,0,w,h);
+  const ratio=2;
+  const w=canvas.clientWidth;
+  const h=canvas.clientHeight;
+  const out=document.createElement("canvas");
+  out.width=w*ratio;
+  out.height=h*ratio;
+  const c=out.getContext("2d");
+  c.scale(ratio,ratio);
+  c.fillStyle=canvasDark?"#171a25":"#ffffff";
+  c.fillRect(0,0,w,h);
+  getPage().strokes.forEach(s=>drawStroke(c,s));
 
-  strokes.forEach(s=>{
-    const original=ctx;
-    ctx=out;
-    draw(s);
-    ctx=original;
-  });
-
-  const a=document.createElement("a");
-  a.download="PROJECT-ABOARD-AI-Whiteboard.png";
-  a.href=output.toDataURL("image/png");
-  a.click();
+  const link=document.createElement("a");
+  link.download=(getPage().name||"whiteboard").replace(/[\\/:*?"<>|]/g,"_")+".png";
+  link.href=out.toDataURL("image/png");
+  link.click();
 }
 
-load();
-resize();
-window.addEventListener("resize",resize);
+window.addEventListener("resize",resizeCanvas);
+
+loadData();
+renderPages();
+resizeCanvas();
 </script>
 </body>
 </html>
